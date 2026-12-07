@@ -1,3 +1,5 @@
+"""Constantes del juego: mapa, zonas y parámetros fijos (solo datos, sin lógica)."""
+
 PUERTO, MANGLAR, BAHIA, ARRECIFE, MAR = 0, 1, 2, 3, 4  # identificador de cada zona
 NOMBRES = ("Puerto", "Manglar", "Bahía", "Arrecife", "Mar abierto")  # nombre visible de cada zona
 VECINOS = {  # grafo del mapa: qué zonas son vecinas

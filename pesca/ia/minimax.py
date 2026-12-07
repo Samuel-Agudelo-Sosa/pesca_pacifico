@@ -5,27 +5,23 @@ Es genérico: sirve para el juego base y las variantes porque solo usa esta inte
 No hay corte por profundidad ni función de evaluación. Las probabilidades son `Fraction` exactas.
 """
 import time  # medir el tiempo de búsqueda
-from dataclasses import dataclass  # para empaquetar la decisión
 from fractions import Fraction  # aritmética exacta
-from typing import Dict, List, Tuple, Any  # tipos para documentar
 
 
-@dataclass
 class Decision:
     """Todo lo que la vista necesita mostrar de una decisión del PNJ."""
-    accion: Any  # acción elegida
-    valor: Fraction  # valor del nodo (MAX o MIN) = valor de la acción elegida
-    valores: List[Tuple[Any, Fraction]]  # (acción, valor) de cada acción posible
-    empatadas: List[Any]  # acciones con el mejor valor (si hay más de una, hubo desempate)
-    es_max: bool  # True si el nodo era MAX (juega el PNJ)
-    nodos: Dict[str, int]  # nodos recorridos por tipo
-    aciertos_cache: int  # veces que se reutilizó un estado ya resuelto
-    tiempo: float  # segundos de búsqueda
-    tam_arbol: int  # nodos del árbol completo equivalente (sin caché)
 
-    @property
-    def nodos_total(self) -> int:
-        return sum(self.nodos.values())  # MAX + MIN + AZAR + terminales
+    def __init__(self, accion, valor, valores, empatadas, es_max, nodos, aciertos_cache, tiempo, tam_arbol):
+        self.accion = accion  # acción elegida
+        self.valor = valor  # valor del nodo (MAX o MIN) = valor de la acción elegida
+        self.valores = valores  # lista de (acción, valor) de cada acción posible
+        self.empatadas = empatadas  # acciones con el mejor valor (si hay más de una, hubo desempate)
+        self.es_max = es_max  # True si el nodo era MAX (juega el PNJ)
+        self.nodos = nodos  # diccionario: nodos recorridos por tipo
+        self.aciertos_cache = aciertos_cache  # veces que se reutilizó un estado ya resuelto
+        self.tiempo = tiempo  # segundos de búsqueda
+        self.tam_arbol = tam_arbol  # nodos del árbol completo equivalente (sin caché)
+        self.nodos_total = sum(nodos.values())  # MAX + MIN + AZAR + terminales
 
 
 def desempate_puntos_esperados(juego, s, candidatas):
@@ -34,10 +30,10 @@ def desempate_puntos_esperados(juego, s, candidatas):
 
 
 class Minimax:
-    def __init__(self, juego, usar_cache: bool = True):
+    def __init__(self, juego, usar_cache=True):
         self.juego = juego  # el juego (reglas) que se resuelve
-        self.usar_cache = usar_cache  # tabla de transposición: estado -> (valor, tamaño)
-        self.cache: Dict[Any, Tuple[Fraction, int]] = {}  # valores ya calculados (exactos)
+        self.usar_cache = usar_cache  # tabla de transposición: estado -> (valor, tamaño del subárbol)
+        self.cache = {}  # valores ya calculados (exactos)
         self.reiniciar_estadisticas()  # contadores en cero
 
     def reiniciar_estadisticas(self):
@@ -48,7 +44,7 @@ class Minimax:
         self.cache.clear()  # olvidar todo lo calculado
 
     # ------------------------------------------------------------------ recursión principal
-    def _evaluar(self, s) -> Tuple[Fraction, int]:
+    def _evaluar(self, s):
         """Valor del estado s (desde el PNJ) y tamaño de su subárbol completo."""
         j = self.juego  # atajo
         if j.es_terminal(s):  # fin de la partida
@@ -69,7 +65,7 @@ class Minimax:
             self.cache[s] = (mejor, tam)  # memoización exacta
         return mejor, tam  # valor del nodo
 
-    def _evaluar_accion(self, s, a) -> Tuple[Fraction, int]:
+    def _evaluar_accion(self, s, a):
         """Nodo de AZAR: suma de P(resultado) * V(estado hijo)."""
         resultados = self.juego.resultados(s, a)  # [(probabilidad, estado)]
         hay_azar = len(resultados) > 1  # sin dado no hay nodo de azar
@@ -83,10 +79,10 @@ class Minimax:
         return q, tam  # valor esperado de la acción
 
     # ------------------------------------------------------------------ API pública
-    def valor(self, s) -> Fraction:
+    def valor(self, s):
         return self._evaluar(s)[0]  # valor del estado s para el PNJ
 
-    def decidir(self, s, desempate=desempate_puntos_esperados, limpiar_cache: bool = False) -> Decision:
+    def decidir(self, s, desempate=desempate_puntos_esperados, limpiar_cache=False):
         """Evalúa cada acción de s y elige la mejor (mayor si juega el PNJ, menor si juega la persona)."""
         if limpiar_cache:  # para medir la búsqueda completa desde cero
             self.limpiar_cache()  # vaciar caché

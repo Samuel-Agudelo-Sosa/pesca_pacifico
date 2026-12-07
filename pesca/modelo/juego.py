@@ -1,6 +1,12 @@
+"""Reglas del juego base y de la variante B (mal tiempo), más los dados con semilla.
+
+Todas las reglas dependen de UNA función determinista: `resolver(estado, accion, dados...)`.
+ - `ejecutar`   la llama con dados reales (partida de verdad).
+ - `resultados` la llama con TODOS los valores posibles del dado (nodos de azar de la IA).
+Así la partida y el árbol de búsqueda nunca pueden contradecirse.
+"""
 import random  # generador de los dados reales
 from fractions import Fraction  # probabilidades exactas (sin errores de redondeo)
-from typing import List, Tuple  # tipos para documentar
 
 from .constantes import (PUERTO, VECINOS, PUNTOS_POR_PEZ, PECES_INICIALES, UMBRAL_ANZUELO,
                          ZONAS_TORMENTA, TURNOS_TOTALES, PERSONA, PNJ, NINGUNA, ANZUELO,
@@ -13,36 +19,36 @@ class Dados:
     def __init__(self, semilla=None):
         self._rng = random.Random(semilla)  # generador propio y repetible
 
-    def lanzar(self, caras: int) -> int:
+    def lanzar(self, caras):
         return self._rng.randint(1, caras)  # uniforme entre 1 y caras (4 o 6)
 
 
 class Juego:
-    def __init__(self, variante: str = "base"):
+    def __init__(self, variante="base"):
         if variante not in VARIANTES:  # validar la variante pedida
             raise ValueError(f"Variante desconocida: {variante}")  # error claro
-        self.variante = variante  # 'base', 'A' o 'B'
+        self.variante = variante  # "base" o "B"
         self.mal_tiempo = variante == "B"  # variante B: hay tormentas (en 'base' no)
 
     # ------------------------------------------------------------------ consultas básicas
-    def estado_inicial(self) -> Estado:
+    def estado_inicial(self):
         return Estado(0, (PUERTO, PUERTO), PECES_INICIALES, (0, 0), (1, 1))  # ambos en el puerto
 
-    def es_terminal(self, s: Estado) -> bool:
+    def es_terminal(self, s):
         return s.turno >= TURNOS_TOTALES  # la partida dura 6 turnos
 
-    def jugador(self, s: Estado) -> int:
+    def jugador(self, s):
         return s.turno % 2  # turnos pares: persona; impares: PNJ
 
-    def juega_max(self, s: Estado) -> bool:
+    def juega_max(self, s):
         return self.jugador(s) == PNJ  # el PNJ maximiza (nodo MAX), la persona minimiza (MIN)
 
-    def utilidad(self, s: Estado) -> int:
+    def utilidad(self, s):
         dif = s.puntos[PNJ] - s.puntos[PERSONA]  # ventaja del PNJ en puntos
         return (dif > 0) - (dif < 0)  # +1 gana PNJ, -1 gana persona, 0 empate
 
     # ------------------------------------------------------------------ acciones legales
-    def acciones(self, s: Estado) -> List[Accion]:
+    def acciones(self, s):
         j = self.jugador(s)  # quién juega
         lista = []  # acciones legales
         for destino in (s.pos[j],) + VECINOS[s.pos[j]]:  # quedarse o ir a un vecino
@@ -56,14 +62,14 @@ class Juego:
 
     # ------------------------------------------------------------------ reglas de pesca
     @staticmethod
-    def umbral(zona: int, estorbo: bool) -> int:
+    def umbral(zona, estorbo):
         """d6 mínimo para capturar (>6 = imposible)."""
         return UMBRAL_ANZUELO[zona] + (1 if estorbo else 0)  # el estorbo pide 1 más
 
-    def _hay_tormenta(self, a: Accion) -> bool:
+    def _hay_tormenta(self, a):
         return self.mal_tiempo and a.forma != NINGUNA and a.destino in ZONAS_TORMENTA  # variante B al pescar allí
 
-    def resolver(self, s: Estado, a: Accion, dado: int = 0, dado_tormenta: int = 0) -> Tuple[Estado, Evento]:
+    def resolver(self, s, a, dado=0, dado_tormenta=0):
         """Aplica la acción con valores de dado ya conocidos (función determinista)."""
         j, r, z = self.jugador(s), 1 - self.jugador(s), a.destino  # jugador, rival y zona
         pos, peces, puntos = reemplazar(s.pos, j, z), s.peces, s.puntos  # navegar primero
@@ -91,14 +97,14 @@ class Juego:
         return nuevo, evento  # ambos resultados
 
     # ------------------------------------------------------------------ dados reales (partida)
-    def ejecutar(self, s: Estado, a: Accion, dados) -> Tuple[Estado, Evento]:
+    def ejecutar(self, s, a, dados):
         """Juega la acción lanzando dados reales (los da el modelo `Dados`)."""
         dado = dados.lanzar(4 if a.forma == RED else 6) if a.forma != NINGUNA else 0  # d4 red / d6 anzuelo
         d_t = dados.lanzar(4) if self._hay_tormenta(a) else 0  # d4 de tormenta si aplica
         return self.resolver(s, a, dado, d_t)  # misma regla que usa la IA
 
     # ------------------------------------------------------------------ nodo de azar (IA)
-    def resultados(self, s: Estado, a: Accion) -> List[Tuple[Fraction, Estado]]:
+    def resultados(self, s, a):
         """Nodo de AZAR: lista de (probabilidad exacta, estado). Une resultados que dejan igual estado."""
         if a.forma == NINGUNA:  # sin dado: un solo resultado seguro
             return [(Fraction(1), self.resolver(s, a)[0])]  # probabilidad 1
@@ -113,7 +119,7 @@ class Juego:
         total = caras * len(dados_t)  # combinaciones equiprobables
         return [(Fraction(c, total), h) for h, c in conteo.items()]  # probabilidad = casos / total
 
-    def puntos_esperados(self, s: Estado, a: Accion) -> Fraction:
+    def puntos_esperados(self, s, a):
         """Puntos netos esperados por quien juega en ESTE turno (los usa el PNJ voraz y el desempate)."""
         j = self.jugador(s)  # quién juega
         return sum((p * (h.puntos[j] - s.puntos[j]) for p, h in self.resultados(s, a)), Fraction(0))  # E[Δpuntos]
