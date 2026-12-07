@@ -55,7 +55,7 @@ _Tiempo total de Juego base: 1.6 s_
 | Bahía + anzuelo ← | -4999/55296 ≈ -0.0904 |
 | Bahía + red | 1097/49152 ≈ 0.0223 |
 
-La persona minimiza: le conviene **Bahía + anzuelo** (←). Árbol completo: 1,762,443 nodos; búsqueda con caché: 204,881 nodos en 1.67 s.
+La persona minimiza: le conviene **Bahía + anzuelo** (←). Árbol completo: 1,762,443 nodos; búsqueda con caché: 204,881 nodos en 1.63 s.
 
 ### Experimento 2: minimax vs minimax
 
@@ -82,7 +82,7 @@ Visitas del PNJ por partida: Manglar 0.068, Bahía 1.938, Arrecife 0.878, Mar ab
 
 Tormentas por partida: PNJ 0.252, persona 0.347.
 
-_Tiempo total de Variante B: mal tiempo: 3.5 s_
+_Tiempo total de Variante B: mal tiempo: 3.4 s_
 
 ## Experimento 4: comparación entre juegos
 

@@ -29,8 +29,8 @@ pesca/
 ```
 
 ## Lo que hay que entender (≈ 250 líneas)
-1. **`Estado`** (tupla inmutable): `turno, pos, peces, puntos, red`. Turno par = persona (MIN), impar = PNJ (MAX).
-2. **`Accion`** = `(destino, forma)` con forma `sin pesca | anzuelo | red`. Pescar es obligatorio si hay peces.
+1. **`Estado`** (clase con `__eq__` y `__hash__` por contenido): `turno, pos, peces, puntos, red`. Dos estados con los mismos datos son iguales y comparten hash, por eso la caché reconoce repetidos. Turno par = persona (MIN), impar = PNJ (MAX).
+2. **`Accion`** (misma idea: `__eq__` y `__hash__`) = `(destino, forma)` con forma `sin pesca | anzuelo | red`. Pescar es obligatorio si hay peces.
 3. **`Juego.resolver(estado, acción, dado, dado_tormenta)`**: UNA regla determinista usada por:
    - `ejecutar` → con dados reales (partida de verdad);
    - `resultados` → con todas las caras → `[(probabilidad exacta, estado)]` = **nodo de azar**.
