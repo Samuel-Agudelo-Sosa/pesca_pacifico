@@ -43,17 +43,11 @@ def seccion_exp3(t, n):
 
 
 def seccion_uso(variante, d2):
-    """Experimento 4 (parte por variante): uso de carnada o visitas a zonas arriesgadas por el PNJ."""
+    """Experimento 4 (parte por variante): visitas del PNJ a zonas arriesgadas y tormentas."""
     uso, n = d2["uso"], d2["n"]  # estadísticas acumuladas
     vis = uso["visitas"][PNJ]  # visitas del PNJ por zona
     lineas = [f"Visitas del PNJ por partida: " + ", ".join(f"{NOMBRES[z]} {vis[z] / n:.3f}" for z in range(1, 5))
               + f". **Arrecife + Mar abierto: {(vis[ARRECIFE] + vis[MAR]) / n:.3f}**."]  # visitas medias
-    if variante == "A":  # uso de carnada
-        total = sum(uso["carnada"][PNJ].values()) / n  # carnadas usadas por partida
-        filas = sorted(uso["carnada"][PNJ].items(), key=lambda kv: -kv[1])  # más frecuentes primero
-        lineas.append(f"Carnada usada por el PNJ: {total:.3f} por partida (máx. 1). Dónde y cuándo:")  # resumen
-        lineas.append(tabla(["Zona", "Turno propio (1-3)", "% de partidas"],
-                            [(NOMBRES[z], t, f"{100 * c / n:.1f}%") for (z, t), c in filas]))  # tabla
     if variante == "B":  # tormentas
         lineas.append(f"Tormentas por partida: PNJ {uso['tormentas'][PNJ] / n:.3f}, persona {uso['tormentas'][PERSONA] / n:.3f}.")  # tormentas
     return "\n\n".join(lineas)  # texto final

@@ -1,5 +1,3 @@
-"""Constantes del juego: mapa, zonas y parámetros fijos (solo datos, sin lógica)."""
-
 PUERTO, MANGLAR, BAHIA, ARRECIFE, MAR = 0, 1, 2, 3, 4  # identificador de cada zona
 NOMBRES = ("Puerto", "Manglar", "Bahía", "Arrecife", "Mar abierto")  # nombre visible de cada zona
 VECINOS = {  # grafo del mapa: qué zonas son vecinas
@@ -19,11 +17,9 @@ NOMBRES_JUGADOR = ("Persona", "PNJ")  # nombre visible de cada jugador
 
 NINGUNA = "sin pesca"  # forma de pesca: no se pesca (puerto o zona agotada)
 ANZUELO = "anzuelo"  # forma de pesca: anzuelo normal
-CARNADA = "anzuelo con carnada"  # forma de pesca: anzuelo gastando carnada (variante A)
 RED = "red"  # forma de pesca: red (una sola vez por partida)
 
 VARIANTES = {  # claves aceptadas por Juego y su nombre visible
     "base": "Juego base",  # reglas de la sección 2
-    "A": "Variante A: carnada",  # sección 3.1
-    "B": "Variante B: mal tiempo",  # sección 3.2
+    "B": "Variante B: mal tiempo",  # sección 3.2 (la variante elegida)
 }

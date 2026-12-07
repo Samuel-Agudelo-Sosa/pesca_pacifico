@@ -1,1 +1,1 @@
-"""EXPERIMENTOS: simulador, experimentos 1-4, reporte en Markdown y árbol de los últimos turnos."""
+"""EXPERIMENTOS: simulador de partidas, experimentos 1-4 y reporte en Markdown."""

@@ -1,0 +1,443 @@
+# Partida (minimax vs minimax)
+turno 1: Persona → Bahía + anzuelo | dado=2 capturó=0
+turno 2: PNJ → Bahía + anzuelo | dado=5 capturó=1
+turno 3: Persona → Arrecife + red | dado=2 capturó=0 | d4 tormenta=3
+turno 4: PNJ → Bahía + anzuelo | dado=5 capturó=1
+turno 5: Persona → Mar abierto + anzuelo | dado=4 capturó=0 | d4 tormenta=1
+turno 6: PNJ → Arrecife + red | dado=1 capturó=0 | d4 tormenta=4
+
+# Árbol de los dos últimos turnos (desde el inicio del turno 5)
+[MIN (persona)] t=4 pos=Arrecife/Bahía peces=[3, 1, 4, 1] pts=0-4 red=(0, 1)  valor = 23/24
+  ├─ Arrecife + anzuelo  [AZAR]  valor = 1
+  │    p = 1/8 (0.1250)
+        [MAX (PNJ)] t=5 pos=Puerto/Bahía peces=[3, 1, 4, 1] pts=0-4 red=(0, 1)  valor = 1
+          ├─ Bahía + anzuelo  [AZAR]  valor = 1
+          │    p = 1/3 (0.3333)
+                HOJA  t=6 pos=Puerto/Bahía peces=[3, 1, 4, 1] pts=0-4 red=(0, 1)  → utilidad +1
+          │    p = 2/3 (0.6667)
+                HOJA  t=6 pos=Puerto/Bahía peces=[3, 0, 4, 1] pts=0-6 red=(0, 1)  → utilidad +1
+          ├─ Bahía + red  [AZAR]  valor = 1
+          │    p = 1/2 (0.5000)
+                HOJA  t=6 pos=Puerto/Bahía peces=[3, 1, 4, 1] pts=0-4 red=(0, 0)  → utilidad +1
+          │    p = 1/2 (0.5000)
+                HOJA  t=6 pos=Puerto/Bahía peces=[3, 0, 4, 1] pts=0-6 red=(0, 0)  → utilidad +1
+          ├─ Puerto (sin pesca)  [sin dado]  valor = 1
+          │    p = 1 (1.0000)
+                HOJA  t=6 pos=Puerto/Puerto peces=[3, 1, 4, 1] pts=0-4 red=(0, 1)  → utilidad +1
+          ├─ Arrecife + anzuelo  [AZAR]  valor = 1
+          │    p = 1/8 (0.1250)
+                HOJA  t=6 pos=Puerto/Puerto peces=[3, 1, 4, 1] pts=0-3 red=(0, 1)  → utilidad +1
+          │    p = 3/8 (0.3750)
+                HOJA  t=6 pos=Puerto/Arrecife peces=[3, 1, 4, 1] pts=0-4 red=(0, 1)  → utilidad +1
+          │    p = 1/8 (0.1250)
+                HOJA  t=6 pos=Puerto/Puerto peces=[3, 1, 3, 1] pts=0-6 red=(0, 1)  → utilidad +1
+          │    p = 3/8 (0.3750)
+                HOJA  t=6 pos=Puerto/Arrecife peces=[3, 1, 3, 1] pts=0-7 red=(0, 1)  → utilidad +1
+          ├─ Arrecife + red  [AZAR]  valor = 1
+          │    p = 1/8 (0.1250)
+                HOJA  t=6 pos=Puerto/Puerto peces=[3, 1, 4, 1] pts=0-3 red=(0, 0)  → utilidad +1
+          │    p = 3/8 (0.3750)
+                HOJA  t=6 pos=Puerto/Arrecife peces=[3, 1, 4, 1] pts=0-4 red=(0, 0)  → utilidad +1
+          │    p = 1/16 (0.0625)
+                HOJA  t=6 pos=Puerto/Puerto peces=[3, 1, 3, 1] pts=0-6 red=(0, 0)  → utilidad +1
+          │    p = 3/16 (0.1875)
+                HOJA  t=6 pos=Puerto/Arrecife peces=[3, 1, 3, 1] pts=0-7 red=(0, 0)  → utilidad +1
+          │    p = 1/16 (0.0625)
+                HOJA  t=6 pos=Puerto/Puerto peces=[3, 1, 2, 1] pts=0-9 red=(0, 0)  → utilidad +1
+          │    p = 3/16 (0.1875)
+                HOJA  t=6 pos=Puerto/Arrecife peces=[3, 1, 2, 1] pts=0-10 red=(0, 0)  → utilidad +1
+  │    p = 3/8 (0.3750)
+        [MAX (PNJ)] t=5 pos=Arrecife/Bahía peces=[3, 1, 4, 1] pts=0-4 red=(0, 1)  valor = 1
+          ├─ Bahía + anzuelo  [AZAR]  valor = 1
+          │    p = 1/3 (0.3333)
+                HOJA  t=6 pos=Arrecife/Bahía peces=[3, 1, 4, 1] pts=0-4 red=(0, 1)  → utilidad +1
+          │    p = 2/3 (0.6667)
+                HOJA  t=6 pos=Arrecife/Bahía peces=[3, 0, 4, 1] pts=0-6 red=(0, 1)  → utilidad +1
+          ├─ Bahía + red  [AZAR]  valor = 1
+          │    p = 1/2 (0.5000)
+                HOJA  t=6 pos=Arrecife/Bahía peces=[3, 1, 4, 1] pts=0-4 red=(0, 0)  → utilidad +1
+          │    p = 1/2 (0.5000)
+                HOJA  t=6 pos=Arrecife/Bahía peces=[3, 0, 4, 1] pts=0-6 red=(0, 0)  → utilidad +1
+          ├─ Puerto (sin pesca)  [sin dado]  valor = 1
+          │    p = 1 (1.0000)
+                HOJA  t=6 pos=Arrecife/Puerto peces=[3, 1, 4, 1] pts=0-4 red=(0, 1)  → utilidad +1
+          ├─ Arrecife + anzuelo  [AZAR]  valor = 1
+          │    p = 1/6 (0.1667)
+                HOJA  t=6 pos=Arrecife/Puerto peces=[3, 1, 4, 1] pts=0-3 red=(0, 1)  → utilidad +1
+          │    p = 1/2 (0.5000)
+                HOJA  t=6 pos=Arrecife/Arrecife peces=[3, 1, 4, 1] pts=0-4 red=(0, 1)  → utilidad +1
+          │    p = 1/12 (0.0833)
+                HOJA  t=6 pos=Arrecife/Puerto peces=[3, 1, 3, 1] pts=0-6 red=(0, 1)  → utilidad +1
+          │    p = 1/4 (0.2500)
+                HOJA  t=6 pos=Arrecife/Arrecife peces=[3, 1, 3, 1] pts=0-7 red=(0, 1)  → utilidad +1
+          ├─ Arrecife + red  [AZAR]  valor = 1
+          │    p = 3/16 (0.1875)
+                HOJA  t=6 pos=Arrecife/Puerto peces=[3, 1, 4, 1] pts=0-3 red=(0, 0)  → utilidad +1
+          │    p = 9/16 (0.5625)
+                HOJA  t=6 pos=Arrecife/Arrecife peces=[3, 1, 4, 1] pts=0-4 red=(0, 0)  → utilidad +1
+          │    p = 1/16 (0.0625)
+                HOJA  t=6 pos=Arrecife/Puerto peces=[3, 1, 3, 1] pts=0-6 red=(0, 0)  → utilidad +1
+          │    p = 3/16 (0.1875)
+                HOJA  t=6 pos=Arrecife/Arrecife peces=[3, 1, 3, 1] pts=0-7 red=(0, 0)  → utilidad +1
+  │    p = 1/8 (0.1250)
+        [MAX (PNJ)] t=5 pos=Puerto/Bahía peces=[3, 1, 3, 1] pts=2-4 red=(0, 1)  valor = 1
+          ├─ Bahía + anzuelo  [AZAR]  valor = 1
+          │    p = 1/3 (0.3333)
+                HOJA  t=6 pos=Puerto/Bahía peces=[3, 1, 3, 1] pts=2-4 red=(0, 1)  → utilidad +1
+          │    p = 2/3 (0.6667)
+                HOJA  t=6 pos=Puerto/Bahía peces=[3, 0, 3, 1] pts=2-6 red=(0, 1)  → utilidad +1
+          ├─ Bahía + red  [AZAR]  valor = 1
+          │    p = 1/2 (0.5000)
+                HOJA  t=6 pos=Puerto/Bahía peces=[3, 1, 3, 1] pts=2-4 red=(0, 0)  → utilidad +1
+          │    p = 1/2 (0.5000)
+                HOJA  t=6 pos=Puerto/Bahía peces=[3, 0, 3, 1] pts=2-6 red=(0, 0)  → utilidad +1
+          ├─ Puerto (sin pesca)  [sin dado]  valor = 1
+          │    p = 1 (1.0000)
+                HOJA  t=6 pos=Puerto/Puerto peces=[3, 1, 3, 1] pts=2-4 red=(0, 1)  → utilidad +1
+          ├─ Arrecife + anzuelo  [AZAR]  valor = 1
+          │    p = 1/8 (0.1250)
+                HOJA  t=6 pos=Puerto/Puerto peces=[3, 1, 3, 1] pts=2-3 red=(0, 1)  → utilidad +1
+          │    p = 3/8 (0.3750)
+                HOJA  t=6 pos=Puerto/Arrecife peces=[3, 1, 3, 1] pts=2-4 red=(0, 1)  → utilidad +1
+          │    p = 1/8 (0.1250)
+                HOJA  t=6 pos=Puerto/Puerto peces=[3, 1, 2, 1] pts=2-6 red=(0, 1)  → utilidad +1
+          │    p = 3/8 (0.3750)
+                HOJA  t=6 pos=Puerto/Arrecife peces=[3, 1, 2, 1] pts=2-7 red=(0, 1)  → utilidad +1
+          ├─ Arrecife + red  [AZAR]  valor = 1
+          │    p = 1/8 (0.1250)
+                HOJA  t=6 pos=Puerto/Puerto peces=[3, 1, 3, 1] pts=2-3 red=(0, 0)  → utilidad +1
+          │    p = 3/8 (0.3750)
+                HOJA  t=6 pos=Puerto/Arrecife peces=[3, 1, 3, 1] pts=2-4 red=(0, 0)  → utilidad +1
+          │    p = 1/16 (0.0625)
+                HOJA  t=6 pos=Puerto/Puerto peces=[3, 1, 2, 1] pts=2-6 red=(0, 0)  → utilidad +1
+          │    p = 3/16 (0.1875)
+                HOJA  t=6 pos=Puerto/Arrecife peces=[3, 1, 2, 1] pts=2-7 red=(0, 0)  → utilidad +1
+          │    p = 1/16 (0.0625)
+                HOJA  t=6 pos=Puerto/Puerto peces=[3, 1, 1, 1] pts=2-9 red=(0, 0)  → utilidad +1
+          │    p = 3/16 (0.1875)
+                HOJA  t=6 pos=Puerto/Arrecife peces=[3, 1, 1, 1] pts=2-10 red=(0, 0)  → utilidad +1
+  │    p = 3/8 (0.3750)
+        [MAX (PNJ)] t=5 pos=Arrecife/Bahía peces=[3, 1, 3, 1] pts=3-4 red=(0, 1)  valor = 1
+          ├─ Bahía + anzuelo  [AZAR]  valor = 1
+          │    p = 1/3 (0.3333)
+                HOJA  t=6 pos=Arrecife/Bahía peces=[3, 1, 3, 1] pts=3-4 red=(0, 1)  → utilidad +1
+          │    p = 2/3 (0.6667)
+                HOJA  t=6 pos=Arrecife/Bahía peces=[3, 0, 3, 1] pts=3-6 red=(0, 1)  → utilidad +1
+          ├─ Bahía + red  [AZAR]  valor = 1
+          │    p = 1/2 (0.5000)
+                HOJA  t=6 pos=Arrecife/Bahía peces=[3, 1, 3, 1] pts=3-4 red=(0, 0)  → utilidad +1
+          │    p = 1/2 (0.5000)
+                HOJA  t=6 pos=Arrecife/Bahía peces=[3, 0, 3, 1] pts=3-6 red=(0, 0)  → utilidad +1
+          ├─ Puerto (sin pesca)  [sin dado]  valor = 1
+          │    p = 1 (1.0000)
+                HOJA  t=6 pos=Arrecife/Puerto peces=[3, 1, 3, 1] pts=3-4 red=(0, 1)  → utilidad +1
+          ├─ Arrecife + anzuelo  [AZAR]  valor = 5/6
+          │    p = 1/6 (0.1667)
+                HOJA  t=6 pos=Arrecife/Puerto peces=[3, 1, 3, 1] pts=3-3 red=(0, 1)  → utilidad +0
+          │    p = 1/2 (0.5000)
+                HOJA  t=6 pos=Arrecife/Arrecife peces=[3, 1, 3, 1] pts=3-4 red=(0, 1)  → utilidad +1
+          │    p = 1/12 (0.0833)
+                HOJA  t=6 pos=Arrecife/Puerto peces=[3, 1, 2, 1] pts=3-6 red=(0, 1)  → utilidad +1
+          │    p = 1/4 (0.2500)
+                HOJA  t=6 pos=Arrecife/Arrecife peces=[3, 1, 2, 1] pts=3-7 red=(0, 1)  → utilidad +1
+          ├─ Arrecife + red  [AZAR]  valor = 13/16
+          │    p = 3/16 (0.1875)
+                HOJA  t=6 pos=Arrecife/Puerto peces=[3, 1, 3, 1] pts=3-3 red=(0, 0)  → utilidad +0
+          │    p = 9/16 (0.5625)
+                HOJA  t=6 pos=Arrecife/Arrecife peces=[3, 1, 3, 1] pts=3-4 red=(0, 0)  → utilidad +1
+          │    p = 1/16 (0.0625)
+                HOJA  t=6 pos=Arrecife/Puerto peces=[3, 1, 2, 1] pts=3-6 red=(0, 0)  → utilidad +1
+          │    p = 3/16 (0.1875)
+                HOJA  t=6 pos=Arrecife/Arrecife peces=[3, 1, 2, 1] pts=3-7 red=(0, 0)  → utilidad +1
+  ├─ Manglar + anzuelo  [AZAR]  valor = 1
+  │    p = 1/6 (0.1667)
+        [MAX (PNJ)] t=5 pos=Manglar/Bahía peces=[3, 1, 4, 1] pts=0-4 red=(0, 1)  valor = 1
+          ├─ Bahía + anzuelo  [AZAR]  valor = 1
+          │    p = 1/3 (0.3333)
+                HOJA  t=6 pos=Manglar/Bahía peces=[3, 1, 4, 1] pts=0-4 red=(0, 1)  → utilidad +1
+          │    p = 2/3 (0.6667)
+                HOJA  t=6 pos=Manglar/Bahía peces=[3, 0, 4, 1] pts=0-6 red=(0, 1)  → utilidad +1
+          ├─ Bahía + red  [AZAR]  valor = 1
+          │    p = 1/2 (0.5000)
+                HOJA  t=6 pos=Manglar/Bahía peces=[3, 1, 4, 1] pts=0-4 red=(0, 0)  → utilidad +1
+          │    p = 1/2 (0.5000)
+                HOJA  t=6 pos=Manglar/Bahía peces=[3, 0, 4, 1] pts=0-6 red=(0, 0)  → utilidad +1
+          ├─ Puerto (sin pesca)  [sin dado]  valor = 1
+          │    p = 1 (1.0000)
+                HOJA  t=6 pos=Manglar/Puerto peces=[3, 1, 4, 1] pts=0-4 red=(0, 1)  → utilidad +1
+          ├─ Arrecife + anzuelo  [AZAR]  valor = 1
+          │    p = 1/8 (0.1250)
+                HOJA  t=6 pos=Manglar/Puerto peces=[3, 1, 4, 1] pts=0-3 red=(0, 1)  → utilidad +1
+          │    p = 3/8 (0.3750)
+                HOJA  t=6 pos=Manglar/Arrecife peces=[3, 1, 4, 1] pts=0-4 red=(0, 1)  → utilidad +1
+          │    p = 1/8 (0.1250)
+                HOJA  t=6 pos=Manglar/Puerto peces=[3, 1, 3, 1] pts=0-6 red=(0, 1)  → utilidad +1
+          │    p = 3/8 (0.3750)
+                HOJA  t=6 pos=Manglar/Arrecife peces=[3, 1, 3, 1] pts=0-7 red=(0, 1)  → utilidad +1
+          ├─ Arrecife + red  [AZAR]  valor = 1
+          │    p = 1/8 (0.1250)
+                HOJA  t=6 pos=Manglar/Puerto peces=[3, 1, 4, 1] pts=0-3 red=(0, 0)  → utilidad +1
+          │    p = 3/8 (0.3750)
+                HOJA  t=6 pos=Manglar/Arrecife peces=[3, 1, 4, 1] pts=0-4 red=(0, 0)  → utilidad +1
+          │    p = 1/16 (0.0625)
+                HOJA  t=6 pos=Manglar/Puerto peces=[3, 1, 3, 1] pts=0-6 red=(0, 0)  → utilidad +1
+          │    p = 3/16 (0.1875)
+                HOJA  t=6 pos=Manglar/Arrecife peces=[3, 1, 3, 1] pts=0-7 red=(0, 0)  → utilidad +1
+          │    p = 1/16 (0.0625)
+                HOJA  t=6 pos=Manglar/Puerto peces=[3, 1, 2, 1] pts=0-9 red=(0, 0)  → utilidad +1
+          │    p = 3/16 (0.1875)
+                HOJA  t=6 pos=Manglar/Arrecife peces=[3, 1, 2, 1] pts=0-10 red=(0, 0)  → utilidad +1
+  │    p = 5/6 (0.8333)
+        [MAX (PNJ)] t=5 pos=Manglar/Bahía peces=[2, 1, 4, 1] pts=1-4 red=(0, 1)  valor = 1
+          ├─ Bahía + anzuelo  [AZAR]  valor = 1
+          │    p = 1/3 (0.3333)
+                HOJA  t=6 pos=Manglar/Bahía peces=[2, 1, 4, 1] pts=1-4 red=(0, 1)  → utilidad +1
+          │    p = 2/3 (0.6667)
+                HOJA  t=6 pos=Manglar/Bahía peces=[2, 0, 4, 1] pts=1-6 red=(0, 1)  → utilidad +1
+          ├─ Bahía + red  [AZAR]  valor = 1
+          │    p = 1/2 (0.5000)
+                HOJA  t=6 pos=Manglar/Bahía peces=[2, 1, 4, 1] pts=1-4 red=(0, 0)  → utilidad +1
+          │    p = 1/2 (0.5000)
+                HOJA  t=6 pos=Manglar/Bahía peces=[2, 0, 4, 1] pts=1-6 red=(0, 0)  → utilidad +1
+          ├─ Puerto (sin pesca)  [sin dado]  valor = 1
+          │    p = 1 (1.0000)
+                HOJA  t=6 pos=Manglar/Puerto peces=[2, 1, 4, 1] pts=1-4 red=(0, 1)  → utilidad +1
+          ├─ Arrecife + anzuelo  [AZAR]  valor = 1
+          │    p = 1/8 (0.1250)
+                HOJA  t=6 pos=Manglar/Puerto peces=[2, 1, 4, 1] pts=1-3 red=(0, 1)  → utilidad +1
+          │    p = 3/8 (0.3750)
+                HOJA  t=6 pos=Manglar/Arrecife peces=[2, 1, 4, 1] pts=1-4 red=(0, 1)  → utilidad +1
+          │    p = 1/8 (0.1250)
+                HOJA  t=6 pos=Manglar/Puerto peces=[2, 1, 3, 1] pts=1-6 red=(0, 1)  → utilidad +1
+          │    p = 3/8 (0.3750)
+                HOJA  t=6 pos=Manglar/Arrecife peces=[2, 1, 3, 1] pts=1-7 red=(0, 1)  → utilidad +1
+          ├─ Arrecife + red  [AZAR]  valor = 1
+          │    p = 1/8 (0.1250)
+                HOJA  t=6 pos=Manglar/Puerto peces=[2, 1, 4, 1] pts=1-3 red=(0, 0)  → utilidad +1
+          │    p = 3/8 (0.3750)
+                HOJA  t=6 pos=Manglar/Arrecife peces=[2, 1, 4, 1] pts=1-4 red=(0, 0)  → utilidad +1
+          │    p = 1/16 (0.0625)
+                HOJA  t=6 pos=Manglar/Puerto peces=[2, 1, 3, 1] pts=1-6 red=(0, 0)  → utilidad +1
+          │    p = 3/16 (0.1875)
+                HOJA  t=6 pos=Manglar/Arrecife peces=[2, 1, 3, 1] pts=1-7 red=(0, 0)  → utilidad +1
+          │    p = 1/16 (0.0625)
+                HOJA  t=6 pos=Manglar/Puerto peces=[2, 1, 2, 1] pts=1-9 red=(0, 0)  → utilidad +1
+          │    p = 3/16 (0.1875)
+                HOJA  t=6 pos=Manglar/Arrecife peces=[2, 1, 2, 1] pts=1-10 red=(0, 0)  → utilidad +1
+  ├─ Bahía + anzuelo  [AZAR]  valor = 1
+  │    p = 1/2 (0.5000)
+        [MAX (PNJ)] t=5 pos=Bahía/Bahía peces=[3, 1, 4, 1] pts=0-4 red=(0, 1)  valor = 1
+          ├─ Bahía + anzuelo  [AZAR]  valor = 1
+          │    p = 1/2 (0.5000)
+                HOJA  t=6 pos=Bahía/Bahía peces=[3, 1, 4, 1] pts=0-4 red=(0, 1)  → utilidad +1
+          │    p = 1/2 (0.5000)
+                HOJA  t=6 pos=Bahía/Bahía peces=[3, 0, 4, 1] pts=0-6 red=(0, 1)  → utilidad +1
+          ├─ Bahía + red  [AZAR]  valor = 1
+          │    p = 3/4 (0.7500)
+                HOJA  t=6 pos=Bahía/Bahía peces=[3, 1, 4, 1] pts=0-4 red=(0, 0)  → utilidad +1
+          │    p = 1/4 (0.2500)
+                HOJA  t=6 pos=Bahía/Bahía peces=[3, 0, 4, 1] pts=0-6 red=(0, 0)  → utilidad +1
+          ├─ Puerto (sin pesca)  [sin dado]  valor = 1
+          │    p = 1 (1.0000)
+                HOJA  t=6 pos=Bahía/Puerto peces=[3, 1, 4, 1] pts=0-4 red=(0, 1)  → utilidad +1
+          ├─ Arrecife + anzuelo  [AZAR]  valor = 1
+          │    p = 1/8 (0.1250)
+                HOJA  t=6 pos=Bahía/Puerto peces=[3, 1, 4, 1] pts=0-3 red=(0, 1)  → utilidad +1
+          │    p = 3/8 (0.3750)
+                HOJA  t=6 pos=Bahía/Arrecife peces=[3, 1, 4, 1] pts=0-4 red=(0, 1)  → utilidad +1
+          │    p = 1/8 (0.1250)
+                HOJA  t=6 pos=Bahía/Puerto peces=[3, 1, 3, 1] pts=0-6 red=(0, 1)  → utilidad +1
+          │    p = 3/8 (0.3750)
+                HOJA  t=6 pos=Bahía/Arrecife peces=[3, 1, 3, 1] pts=0-7 red=(0, 1)  → utilidad +1
+          ├─ Arrecife + red  [AZAR]  valor = 1
+          │    p = 1/8 (0.1250)
+                HOJA  t=6 pos=Bahía/Puerto peces=[3, 1, 4, 1] pts=0-3 red=(0, 0)  → utilidad +1
+          │    p = 3/8 (0.3750)
+                HOJA  t=6 pos=Bahía/Arrecife peces=[3, 1, 4, 1] pts=0-4 red=(0, 0)  → utilidad +1
+          │    p = 1/16 (0.0625)
+                HOJA  t=6 pos=Bahía/Puerto peces=[3, 1, 3, 1] pts=0-6 red=(0, 0)  → utilidad +1
+          │    p = 3/16 (0.1875)
+                HOJA  t=6 pos=Bahía/Arrecife peces=[3, 1, 3, 1] pts=0-7 red=(0, 0)  → utilidad +1
+          │    p = 1/16 (0.0625)
+                HOJA  t=6 pos=Bahía/Puerto peces=[3, 1, 2, 1] pts=0-9 red=(0, 0)  → utilidad +1
+          │    p = 3/16 (0.1875)
+                HOJA  t=6 pos=Bahía/Arrecife peces=[3, 1, 2, 1] pts=0-10 red=(0, 0)  → utilidad +1
+  │    p = 1/2 (0.5000)
+        [MAX (PNJ)] t=5 pos=Bahía/Bahía peces=[3, 0, 4, 1] pts=2-4 red=(0, 1)  valor = 1
+          ├─ Bahía (sin pesca)  [sin dado]  valor = 1
+          │    p = 1 (1.0000)
+                HOJA  t=6 pos=Bahía/Bahía peces=[3, 0, 4, 1] pts=2-4 red=(0, 1)  → utilidad +1
+          ├─ Puerto (sin pesca)  [sin dado]  valor = 1
+          │    p = 1 (1.0000)
+                HOJA  t=6 pos=Bahía/Puerto peces=[3, 0, 4, 1] pts=2-4 red=(0, 1)  → utilidad +1
+          ├─ Arrecife + anzuelo  [AZAR]  valor = 1
+          │    p = 1/8 (0.1250)
+                HOJA  t=6 pos=Bahía/Puerto peces=[3, 0, 4, 1] pts=2-3 red=(0, 1)  → utilidad +1
+          │    p = 3/8 (0.3750)
+                HOJA  t=6 pos=Bahía/Arrecife peces=[3, 0, 4, 1] pts=2-4 red=(0, 1)  → utilidad +1
+          │    p = 1/8 (0.1250)
+                HOJA  t=6 pos=Bahía/Puerto peces=[3, 0, 3, 1] pts=2-6 red=(0, 1)  → utilidad +1
+          │    p = 3/8 (0.3750)
+                HOJA  t=6 pos=Bahía/Arrecife peces=[3, 0, 3, 1] pts=2-7 red=(0, 1)  → utilidad +1
+          ├─ Arrecife + red  [AZAR]  valor = 1
+          │    p = 1/8 (0.1250)
+                HOJA  t=6 pos=Bahía/Puerto peces=[3, 0, 4, 1] pts=2-3 red=(0, 0)  → utilidad +1
+          │    p = 3/8 (0.3750)
+                HOJA  t=6 pos=Bahía/Arrecife peces=[3, 0, 4, 1] pts=2-4 red=(0, 0)  → utilidad +1
+          │    p = 1/16 (0.0625)
+                HOJA  t=6 pos=Bahía/Puerto peces=[3, 0, 3, 1] pts=2-6 red=(0, 0)  → utilidad +1
+          │    p = 3/16 (0.1875)
+                HOJA  t=6 pos=Bahía/Arrecife peces=[3, 0, 3, 1] pts=2-7 red=(0, 0)  → utilidad +1
+          │    p = 1/16 (0.0625)
+                HOJA  t=6 pos=Bahía/Puerto peces=[3, 0, 2, 1] pts=2-9 red=(0, 0)  → utilidad +1
+          │    p = 3/16 (0.1875)
+                HOJA  t=6 pos=Bahía/Arrecife peces=[3, 0, 2, 1] pts=2-10 red=(0, 0)  → utilidad +1
+  ├─ Mar abierto + anzuelo  [AZAR]  valor = 23/24
+  │    p = 5/24 (0.2083)
+        [MAX (PNJ)] t=5 pos=Puerto/Bahía peces=[3, 1, 4, 1] pts=0-4 red=(0, 1)  valor = 1
+          ├─ Bahía + anzuelo  [AZAR]  valor = 1
+          │    p = 1/3 (0.3333)
+                HOJA  t=6 pos=Puerto/Bahía peces=[3, 1, 4, 1] pts=0-4 red=(0, 1)  → utilidad +1
+          │    p = 2/3 (0.6667)
+                HOJA  t=6 pos=Puerto/Bahía peces=[3, 0, 4, 1] pts=0-6 red=(0, 1)  → utilidad +1
+          ├─ Bahía + red  [AZAR]  valor = 1
+          │    p = 1/2 (0.5000)
+                HOJA  t=6 pos=Puerto/Bahía peces=[3, 1, 4, 1] pts=0-4 red=(0, 0)  → utilidad +1
+          │    p = 1/2 (0.5000)
+                HOJA  t=6 pos=Puerto/Bahía peces=[3, 0, 4, 1] pts=0-6 red=(0, 0)  → utilidad +1
+          ├─ Puerto (sin pesca)  [sin dado]  valor = 1
+          │    p = 1 (1.0000)
+                HOJA  t=6 pos=Puerto/Puerto peces=[3, 1, 4, 1] pts=0-4 red=(0, 1)  → utilidad +1
+          ├─ Arrecife + anzuelo  [AZAR]  valor = 1
+          │    p = 1/8 (0.1250)
+                HOJA  t=6 pos=Puerto/Puerto peces=[3, 1, 4, 1] pts=0-3 red=(0, 1)  → utilidad +1
+          │    p = 3/8 (0.3750)
+                HOJA  t=6 pos=Puerto/Arrecife peces=[3, 1, 4, 1] pts=0-4 red=(0, 1)  → utilidad +1
+          │    p = 1/8 (0.1250)
+                HOJA  t=6 pos=Puerto/Puerto peces=[3, 1, 3, 1] pts=0-6 red=(0, 1)  → utilidad +1
+          │    p = 3/8 (0.3750)
+                HOJA  t=6 pos=Puerto/Arrecife peces=[3, 1, 3, 1] pts=0-7 red=(0, 1)  → utilidad +1
+          ├─ Arrecife + red  [AZAR]  valor = 1
+          │    p = 1/8 (0.1250)
+                HOJA  t=6 pos=Puerto/Puerto peces=[3, 1, 4, 1] pts=0-3 red=(0, 0)  → utilidad +1
+          │    p = 3/8 (0.3750)
+                HOJA  t=6 pos=Puerto/Arrecife peces=[3, 1, 4, 1] pts=0-4 red=(0, 0)  → utilidad +1
+          │    p = 1/16 (0.0625)
+                HOJA  t=6 pos=Puerto/Puerto peces=[3, 1, 3, 1] pts=0-6 red=(0, 0)  → utilidad +1
+          │    p = 3/16 (0.1875)
+                HOJA  t=6 pos=Puerto/Arrecife peces=[3, 1, 3, 1] pts=0-7 red=(0, 0)  → utilidad +1
+          │    p = 1/16 (0.0625)
+                HOJA  t=6 pos=Puerto/Puerto peces=[3, 1, 2, 1] pts=0-9 red=(0, 0)  → utilidad +1
+          │    p = 3/16 (0.1875)
+                HOJA  t=6 pos=Puerto/Arrecife peces=[3, 1, 2, 1] pts=0-10 red=(0, 0)  → utilidad +1
+  │    p = 5/8 (0.6250)
+        [MAX (PNJ)] t=5 pos=Mar abierto/Bahía peces=[3, 1, 4, 1] pts=0-4 red=(0, 1)  valor = 1
+          ├─ Bahía + anzuelo  [AZAR]  valor = 1
+          │    p = 1/3 (0.3333)
+                HOJA  t=6 pos=Mar abierto/Bahía peces=[3, 1, 4, 1] pts=0-4 red=(0, 1)  → utilidad +1
+          │    p = 2/3 (0.6667)
+                HOJA  t=6 pos=Mar abierto/Bahía peces=[3, 0, 4, 1] pts=0-6 red=(0, 1)  → utilidad +1
+          ├─ Bahía + red  [AZAR]  valor = 1
+          │    p = 1/2 (0.5000)
+                HOJA  t=6 pos=Mar abierto/Bahía peces=[3, 1, 4, 1] pts=0-4 red=(0, 0)  → utilidad +1
+          │    p = 1/2 (0.5000)
+                HOJA  t=6 pos=Mar abierto/Bahía peces=[3, 0, 4, 1] pts=0-6 red=(0, 0)  → utilidad +1
+          ├─ Puerto (sin pesca)  [sin dado]  valor = 1
+          │    p = 1 (1.0000)
+                HOJA  t=6 pos=Mar abierto/Puerto peces=[3, 1, 4, 1] pts=0-4 red=(0, 1)  → utilidad +1
+          ├─ Arrecife + anzuelo  [AZAR]  valor = 1
+          │    p = 1/8 (0.1250)
+                HOJA  t=6 pos=Mar abierto/Puerto peces=[3, 1, 4, 1] pts=0-3 red=(0, 1)  → utilidad +1
+          │    p = 3/8 (0.3750)
+                HOJA  t=6 pos=Mar abierto/Arrecife peces=[3, 1, 4, 1] pts=0-4 red=(0, 1)  → utilidad +1
+          │    p = 1/8 (0.1250)
+                HOJA  t=6 pos=Mar abierto/Puerto peces=[3, 1, 3, 1] pts=0-6 red=(0, 1)  → utilidad +1
+          │    p = 3/8 (0.3750)
+                HOJA  t=6 pos=Mar abierto/Arrecife peces=[3, 1, 3, 1] pts=0-7 red=(0, 1)  → utilidad +1
+          ├─ Arrecife + red  [AZAR]  valor = 1
+          │    p = 1/8 (0.1250)
+                HOJA  t=6 pos=Mar abierto/Puerto peces=[3, 1, 4, 1] pts=0-3 red=(0, 0)  → utilidad +1
+          │    p = 3/8 (0.3750)
+                HOJA  t=6 pos=Mar abierto/Arrecife peces=[3, 1, 4, 1] pts=0-4 red=(0, 0)  → utilidad +1
+          │    p = 1/16 (0.0625)
+                HOJA  t=6 pos=Mar abierto/Puerto peces=[3, 1, 3, 1] pts=0-6 red=(0, 0)  → utilidad +1
+          │    p = 3/16 (0.1875)
+                HOJA  t=6 pos=Mar abierto/Arrecife peces=[3, 1, 3, 1] pts=0-7 red=(0, 0)  → utilidad +1
+          │    p = 1/16 (0.0625)
+                HOJA  t=6 pos=Mar abierto/Puerto peces=[3, 1, 2, 1] pts=0-9 red=(0, 0)  → utilidad +1
+          │    p = 3/16 (0.1875)
+                HOJA  t=6 pos=Mar abierto/Arrecife peces=[3, 1, 2, 1] pts=0-10 red=(0, 0)  → utilidad +1
+  │    p = 1/24 (0.0417)
+        [MAX (PNJ)] t=5 pos=Puerto/Bahía peces=[3, 1, 4, 0] pts=3-4 red=(0, 1)  valor = 1
+          ├─ Bahía + anzuelo  [AZAR]  valor = 1
+          │    p = 1/3 (0.3333)
+                HOJA  t=6 pos=Puerto/Bahía peces=[3, 1, 4, 0] pts=3-4 red=(0, 1)  → utilidad +1
+          │    p = 2/3 (0.6667)
+                HOJA  t=6 pos=Puerto/Bahía peces=[3, 0, 4, 0] pts=3-6 red=(0, 1)  → utilidad +1
+          ├─ Bahía + red  [AZAR]  valor = 1
+          │    p = 1/2 (0.5000)
+                HOJA  t=6 pos=Puerto/Bahía peces=[3, 1, 4, 0] pts=3-4 red=(0, 0)  → utilidad +1
+          │    p = 1/2 (0.5000)
+                HOJA  t=6 pos=Puerto/Bahía peces=[3, 0, 4, 0] pts=3-6 red=(0, 0)  → utilidad +1
+          ├─ Puerto (sin pesca)  [sin dado]  valor = 1
+          │    p = 1 (1.0000)
+                HOJA  t=6 pos=Puerto/Puerto peces=[3, 1, 4, 0] pts=3-4 red=(0, 1)  → utilidad +1
+          ├─ Arrecife + anzuelo  [AZAR]  valor = 7/8
+          │    p = 1/8 (0.1250)
+                HOJA  t=6 pos=Puerto/Puerto peces=[3, 1, 4, 0] pts=3-3 red=(0, 1)  → utilidad +0
+          │    p = 3/8 (0.3750)
+                HOJA  t=6 pos=Puerto/Arrecife peces=[3, 1, 4, 0] pts=3-4 red=(0, 1)  → utilidad +1
+          │    p = 1/8 (0.1250)
+                HOJA  t=6 pos=Puerto/Puerto peces=[3, 1, 3, 0] pts=3-6 red=(0, 1)  → utilidad +1
+          │    p = 3/8 (0.3750)
+                HOJA  t=6 pos=Puerto/Arrecife peces=[3, 1, 3, 0] pts=3-7 red=(0, 1)  → utilidad +1
+          ├─ Arrecife + red  [AZAR]  valor = 7/8
+          │    p = 1/8 (0.1250)
+                HOJA  t=6 pos=Puerto/Puerto peces=[3, 1, 4, 0] pts=3-3 red=(0, 0)  → utilidad +0
+          │    p = 3/8 (0.3750)
+                HOJA  t=6 pos=Puerto/Arrecife peces=[3, 1, 4, 0] pts=3-4 red=(0, 0)  → utilidad +1
+          │    p = 1/16 (0.0625)
+                HOJA  t=6 pos=Puerto/Puerto peces=[3, 1, 3, 0] pts=3-6 red=(0, 0)  → utilidad +1
+          │    p = 3/16 (0.1875)
+                HOJA  t=6 pos=Puerto/Arrecife peces=[3, 1, 3, 0] pts=3-7 red=(0, 0)  → utilidad +1
+          │    p = 1/16 (0.0625)
+                HOJA  t=6 pos=Puerto/Puerto peces=[3, 1, 2, 0] pts=3-9 red=(0, 0)  → utilidad +1
+          │    p = 3/16 (0.1875)
+                HOJA  t=6 pos=Puerto/Arrecife peces=[3, 1, 2, 0] pts=3-10 red=(0, 0)  → utilidad +1
+  │    p = 1/8 (0.1250)
+        [MAX (PNJ)] t=5 pos=Mar abierto/Bahía peces=[3, 1, 4, 0] pts=4-4 red=(0, 1)  valor = 2/3
+          ├─ Bahía + anzuelo  [AZAR]  valor = 2/3
+          │    p = 1/3 (0.3333)
+                HOJA  t=6 pos=Mar abierto/Bahía peces=[3, 1, 4, 0] pts=4-4 red=(0, 1)  → utilidad +0
+          │    p = 2/3 (0.6667)
+                HOJA  t=6 pos=Mar abierto/Bahía peces=[3, 0, 4, 0] pts=4-6 red=(0, 1)  → utilidad +1
+          ├─ Bahía + red  [AZAR]  valor = 1/2
+          │    p = 1/2 (0.5000)
+                HOJA  t=6 pos=Mar abierto/Bahía peces=[3, 1, 4, 0] pts=4-4 red=(0, 0)  → utilidad +0
+          │    p = 1/2 (0.5000)
+                HOJA  t=6 pos=Mar abierto/Bahía peces=[3, 0, 4, 0] pts=4-6 red=(0, 0)  → utilidad +1
+          ├─ Puerto (sin pesca)  [sin dado]  valor = 0
+          │    p = 1 (1.0000)
+                HOJA  t=6 pos=Mar abierto/Puerto peces=[3, 1, 4, 0] pts=4-4 red=(0, 1)  → utilidad +0
+          ├─ Arrecife + anzuelo  [AZAR]  valor = 3/8
+          │    p = 1/8 (0.1250)
+                HOJA  t=6 pos=Mar abierto/Puerto peces=[3, 1, 4, 0] pts=4-3 red=(0, 1)  → utilidad -1
+          │    p = 3/8 (0.3750)
+                HOJA  t=6 pos=Mar abierto/Arrecife peces=[3, 1, 4, 0] pts=4-4 red=(0, 1)  → utilidad +0
+          │    p = 1/8 (0.1250)
+                HOJA  t=6 pos=Mar abierto/Puerto peces=[3, 1, 3, 0] pts=4-6 red=(0, 1)  → utilidad +1
+          │    p = 3/8 (0.3750)
+                HOJA  t=6 pos=Mar abierto/Arrecife peces=[3, 1, 3, 0] pts=4-7 red=(0, 1)  → utilidad +1
+          ├─ Arrecife + red  [AZAR]  valor = 3/8
+          │    p = 1/8 (0.1250)
+                HOJA  t=6 pos=Mar abierto/Puerto peces=[3, 1, 4, 0] pts=4-3 red=(0, 0)  → utilidad -1
+          │    p = 3/8 (0.3750)
+                HOJA  t=6 pos=Mar abierto/Arrecife peces=[3, 1, 4, 0] pts=4-4 red=(0, 0)  → utilidad +0
+          │    p = 1/16 (0.0625)
+                HOJA  t=6 pos=Mar abierto/Puerto peces=[3, 1, 3, 0] pts=4-6 red=(0, 0)  → utilidad +1
+          │    p = 3/16 (0.1875)
+                HOJA  t=6 pos=Mar abierto/Arrecife peces=[3, 1, 3, 0] pts=4-7 red=(0, 0)  → utilidad +1
+          │    p = 1/16 (0.0625)
+                HOJA  t=6 pos=Mar abierto/Puerto peces=[3, 1, 2, 0] pts=4-9 red=(0, 0)  → utilidad +1
+          │    p = 3/16 (0.1875)
+                HOJA  t=6 pos=Mar abierto/Arrecife peces=[3, 1, 2, 0] pts=4-10 red=(0, 0)  → utilidad +1

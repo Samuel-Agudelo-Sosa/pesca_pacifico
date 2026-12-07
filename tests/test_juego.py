@@ -13,8 +13,8 @@ def prob_exito(juego, s, a):
     return sum(p for p, h in juego.resultados(s, a) if h.puntos[j] > s.puntos[j])  # P(ganar puntos)
 
 
-def estado(turno=0, pos=(MANGLAR, BAHIA), peces=(0, 3, 3, 4, 1), puntos=(0, 0), red=(0, 0), carnada=(0, 0)):
-    return Estado(turno, pos, peces, puntos, red, carnada)  # atajo para armar estados de prueba
+def estado(turno=0, pos=(MANGLAR, BAHIA), peces=(0, 3, 3, 4, 1), puntos=(0, 0), red=(0, 0)):
+    return Estado(turno, pos, peces, puntos, red)  # atajo para armar estados de prueba
 
 
 class TestReglas(unittest.TestCase):
@@ -24,17 +24,10 @@ class TestReglas(unittest.TestCase):
             s = estado(pos=(PUERTO, PUERTO))  # sin rival en la zona
             self.assertEqual(prob_exito(j, s, Accion(zona, ANZUELO)), esperado)  # tabla 2.1
 
-    def test_tabla_carnada_variante_A(self):
-        j = Juego("A")  # variante A
-        # (zona, rival?, carnada?) -> umbral de la tabla 3.1
-        tabla = {(MANGLAR, 0, 0): 2, (MANGLAR, 0, 1): 1, (MANGLAR, 1, 0): 3, (MANGLAR, 1, 1): 2,
-                 (BAHIA, 0, 0): 3, (BAHIA, 0, 1): 2, (BAHIA, 1, 0): 4, (BAHIA, 1, 1): 3,
-                 (ARRECIFE, 0, 0): 4, (ARRECIFE, 0, 1): 3, (ARRECIFE, 1, 0): 5, (ARRECIFE, 1, 1): 4,
-                 (MAR, 0, 0): 6, (MAR, 0, 1): 5, (MAR, 1, 0): 7, (MAR, 1, 1): 6}  # 7 = imposible
-        for (zona, rival, carn), u in tabla.items():
-            self.assertEqual(j.umbral(zona, bool(rival), bool(carn)), u)  # coincide con el enunciado
-        s = estado(pos=(PUERTO, PUERTO), carnada=(1, 1))  # sin rival, con carnada
-        self.assertEqual(prob_exito(j, s, Accion(MANGLAR, CARNADA)), F(1))  # manglar con carnada: seguro
+    def test_estorbo_pide_uno_mas_en_el_anzuelo(self):
+        j = Juego("base")  # base
+        for zona, u in [(MANGLAR, 3), (BAHIA, 4), (ARRECIFE, 5), (MAR, 7)]:  # umbral con rival en la zona
+            self.assertEqual(j.umbral(zona, True), u)  # 7 = imposible
 
     def test_mar_abierto_con_estorbo_imposible(self):
         j = Juego("base")  # rival en la misma zona
@@ -80,7 +73,7 @@ class TestReglas(unittest.TestCase):
         self.assertTrue(all(h.pos[0] == BAHIA for p, h in res))  # nadie vuelve al puerto
 
     def test_probabilidades_suman_uno(self):
-        for v in ("base", "A", "B"):  # todas las variantes
+        for v in ("base", "B"):  # ambos juegos
             j = Juego(v)  # juego
             s = j.estado_inicial()  # estado inicial
             for a in j.acciones(s):  # cada acción
@@ -91,7 +84,7 @@ class TestMinimax(unittest.TestCase):
     def test_ejemplo_4_1_del_enunciado(self):
         j = Juego("base")  # base
         # Turno 6 (índice 5, juega PNJ), 2-2, PNJ en Manglar (1 pez), persona en Mar, Arrecife con 4, PNJ sin red
-        s = Estado(5, (MAR, MANGLAR), (0, 1, 0, 4, 0), (2, 2), (0, 0), (0, 0))  # estado del ejemplo
+        s = Estado(5, (MAR, MANGLAR), (0, 1, 0, 4, 0), (2, 2), (0, 0))  # estado del ejemplo
         d = Minimax(j).decidir(s)  # búsqueda
         valores = {(a.destino, a.forma): q for a, q in d.valores}  # acción -> valor
         self.assertEqual(valores[(MANGLAR, ANZUELO)], F(5, 6))  # quedarse y pescar
@@ -102,7 +95,7 @@ class TestMinimax(unittest.TestCase):
 
     def test_cache_no_cambia_el_valor(self):
         j = Juego("base")  # base
-        s = Estado(3, (BAHIA, ARRECIFE), (0, 2, 1, 3, 1), (3, 4), (0, 1), (0, 0))  # estado a medio juego
+        s = Estado(3, (BAHIA, ARRECIFE), (0, 2, 1, 3, 1), (3, 4), (0, 1))  # estado a medio juego
         con, sin = Minimax(j, True).valor(s), Minimax(j, False).valor(s)  # con y sin caché
         self.assertEqual(con, sin)  # la caché es solo una optimización exacta
 

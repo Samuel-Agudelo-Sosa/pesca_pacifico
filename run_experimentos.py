@@ -1,6 +1,6 @@
 """Ejecuta los experimentos 1-4 y guarda un reporte en resultados/.
 
-Uso:  python run_experimentos.py [--partidas2 10000] [--partidas3 1000] [--semilla 2026] [--variantes base A B]
+Uso:  python run_experimentos.py [--partidas2 10000] [--partidas3 1000] [--semilla 2026] [--variantes base B]
 """
 import argparse  # lectura de argumentos de consola
 import os  # crear carpeta de resultados
@@ -16,7 +16,7 @@ def main():
     ap.add_argument("--partidas2", type=int, default=10000, help="partidas minimax vs minimax")  # exp. 2
     ap.add_argument("--partidas3", type=int, default=1000, help="partidas por combinación")  # exp. 3
     ap.add_argument("--semilla", type=int, default=2026, help="semilla de los dados")  # reproducible
-    ap.add_argument("--variantes", nargs="+", default=["base", "A", "B"], choices=list(VARIANTES))  # qué juegos
+    ap.add_argument("--variantes", nargs="+", default=["base", "B"], choices=list(VARIANTES))  # qué juegos
     args = ap.parse_args()  # leer argumentos
     salida = []  # líneas del reporte
 

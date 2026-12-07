@@ -1,11 +1,24 @@
-"""Experimentos 1, 2, 3 y 4 del enunciado. Devuelven datos; el formateo está en reporte.py."""
+"""Simulador de partidas y experimentos 1-4 del enunciado. Devuelven datos; el formato está en reporte.py."""
 import math  # raíz cuadrada para el error estándar
 import random  # generador de las políticas al azar
 from collections import Counter  # contadores de uso
 
-from ..modelo import Dados, CARNADA, PERSONA, PNJ  # dados y constantes
+from ..modelo import Dados  # dados con semilla
 from ..ia import PoliticaMinimax, PoliticaVoraz, PoliticaAzar  # jugadores automáticos
-from .simulador import jugar_partida  # simulador de partidas
+
+
+def jugar_partida(juego, pol_persona, pol_pnj, dados):
+    """Juega una partida entera. Devuelve (resultado desde el PNJ, historial, estado final)."""
+    s = juego.estado_inicial()  # empieza la partida
+    politicas = (pol_persona, pol_pnj)  # índice 0 = persona, 1 = PNJ
+    historial = []  # lista de (jugador, estado antes, acción, evento)
+    while not juego.es_terminal(s):  # hasta completar los 6 turnos
+        j = juego.jugador(s)  # a quién le toca
+        a = politicas[j].elegir(s)  # la política decide
+        s2, ev = juego.ejecutar(s, a, dados)  # se lanzan los dados reales
+        historial.append((j, s, a, ev))  # guardar el turno
+        s = s2  # avanzar
+    return juego.utilidad(s), historial, s  # +1 PNJ, 0 empate, -1 persona
 
 
 def experimento1(juego, mm):
@@ -18,16 +31,13 @@ def experimento2(juego, mm, n, semilla):
     pol = PoliticaMinimax(juego, mm)  # la misma política juega ambos lados (MAX o MIN según el nodo)
     dados = Dados(semilla)  # dados reproducibles
     cont = {1: 0, 0: 0, -1: 0}  # victorias PNJ, empates, victorias persona
-    uso = {"visitas": [Counter(), Counter()], "carnada": [Counter(), Counter()],
-           "tormentas": [0, 0], "partidas": n}  # estadísticas para el experimento 4
+    uso = {"visitas": [Counter(), Counter()], "tormentas": [0, 0]}  # estadísticas para el experimento 4
     for _ in range(n):  # n partidas
         r, historial, _ = jugar_partida(juego, pol, pol, dados)  # una partida
         cont[r] += 1  # contar resultado
-        for j, s, a, ev in historial:  # registrar el uso de zonas y carnada
+        for j, s, a, ev in historial:  # registrar visitas por zona y tormentas
             uso["visitas"][j][a.destino] += 1  # visita a la zona de destino
-            if a.forma == CARNADA:  # variante A
-                uso["carnada"][j][(a.destino, s.turno // 2 + 1)] += 1  # (zona, nº de turno propio)
-            uso["tormentas"][j] += ev.tormenta  # variante B
+            uso["tormentas"][j] += ev.tormenta  # tormentas sufridas (solo variante B)
     media = (cont[1] - cont[-1]) / n  # promedio de +1/0/-1
     var = (cont[1] + cont[-1]) / n - media ** 2  # varianza muestral
     ee = math.sqrt(var / n)  # error estándar de la media

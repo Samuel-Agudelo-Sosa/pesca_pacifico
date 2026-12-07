@@ -11,13 +11,12 @@ class Estado(NamedTuple):
     peces: Tuple[int, ...]  # peces que quedan en cada zona (compartidos)
     puntos: Tuple[int, int]  # puntos de cada jugador
     red: Tuple[int, int]  # 1 si el jugador aún tiene su red, 0 si ya la gastó
-    carnada: Tuple[int, int]  # carnadas disponibles (solo variante A; 0 en las demás)
 
 
 class Accion(NamedTuple):
     """Navegar + pescar es UNA sola decisión."""
     destino: int  # zona a la que navega (puede ser la misma en la que está)
-    forma: str  # NINGUNA, ANZUELO, CARNADA o RED
+    forma: str  # NINGUNA, ANZUELO o RED
 
 
 class Evento(NamedTuple):
@@ -48,7 +47,7 @@ def nombre_accion(a: Accion) -> str:
 def resumen(s: Estado) -> str:
     """Resumen de una línea del estado (útil para imprimir árboles y depurar)."""
     return (f"t={s.turno} pos={NOMBRES[s.pos[0]]}/{NOMBRES[s.pos[1]]} peces={list(s.peces[1:])} "
-            f"pts={s.puntos[0]}-{s.puntos[1]} red={s.red} carnada={s.carnada}")  # todo en una línea
+            f"pts={s.puntos[0]}-{s.puntos[1]} red={s.red}")  # todo en una línea
 
 
 def nombre_jugador(j: int) -> str:

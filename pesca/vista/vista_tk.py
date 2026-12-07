@@ -134,8 +134,6 @@ class VistaTk(tk.Tk):
         txt = (f"Turno {min(s.turno + 1, TURNOS_TOTALES)}/{TURNOS_TOTALES} ({quien})  |  "
                f"Puntos: Persona {s.puntos[PERSONA]} · PNJ {s.puntos[PNJ]}  |  "
                f"Red: Persona {'sí' if s.red[PERSONA] else 'no'} · PNJ {'sí' if s.red[PNJ] else 'no'}")  # marcador base
-        if variante == "A":  # solo en la variante A
-            txt += f"  |  Carnada: Persona {s.carnada[PERSONA]} · PNJ {s.carnada[PNJ]}"  # carnadas
         self.var_marcador.set(txt)  # mostrar
 
     # ------------------------------------------------------------------ dibujo del mapa

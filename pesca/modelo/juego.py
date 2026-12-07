@@ -1,17 +1,20 @@
-"""Reglas del juego base y de las variantes A (carnada) y B (mal tiempo).
-
-Todas las reglas dependen de UNA función determinista: `resolver(estado, accion, dados...)`.
- - `ejecutar`   la llama con dados reales (partida de verdad).
- - `resultados` la llama con TODOS los valores posibles del dado (nodos de azar de la IA).
-Así la partida y el árbol de búsqueda nunca pueden contradecirse.
-"""
+import random  # generador de los dados reales
 from fractions import Fraction  # probabilidades exactas (sin errores de redondeo)
 from typing import List, Tuple  # tipos para documentar
 
 from .constantes import (PUERTO, VECINOS, PUNTOS_POR_PEZ, PECES_INICIALES, UMBRAL_ANZUELO,
                          ZONAS_TORMENTA, TURNOS_TOTALES, PERSONA, PNJ, NINGUNA, ANZUELO,
-                         CARNADA, RED, VARIANTES)  # datos fijos del juego
+                         RED, VARIANTES)  # datos fijos del juego
 from .estado import Estado, Accion, Evento, reemplazar  # estructuras inmutables
+
+
+class Dados:
+    """Dados reales de la partida (con semilla). La IA NO los usa: ella enumera probabilidades exactas."""
+    def __init__(self, semilla=None):
+        self._rng = random.Random(semilla)  # generador propio y repetible
+
+    def lanzar(self, caras: int) -> int:
+        return self._rng.randint(1, caras)  # uniforme entre 1 y caras (4 o 6)
 
 
 class Juego:
@@ -19,13 +22,11 @@ class Juego:
         if variante not in VARIANTES:  # validar la variante pedida
             raise ValueError(f"Variante desconocida: {variante}")  # error claro
         self.variante = variante  # 'base', 'A' o 'B'
-        self.carnada_inicial = 1 if variante == "A" else 0  # variante A: 1 carnada por lancha
-        self.mal_tiempo = variante == "B"  # variante B: hay tormentas
+        self.mal_tiempo = variante == "B"  # variante B: hay tormentas (en 'base' no)
 
     # ------------------------------------------------------------------ consultas básicas
     def estado_inicial(self) -> Estado:
-        c = self.carnada_inicial  # carnadas iniciales
-        return Estado(0, (PUERTO, PUERTO), PECES_INICIALES, (0, 0), (1, 1), (c, c))  # ambos en el puerto
+        return Estado(0, (PUERTO, PUERTO), PECES_INICIALES, (0, 0), (1, 1))  # ambos en el puerto
 
     def es_terminal(self, s: Estado) -> bool:
         return s.turno >= TURNOS_TOTALES  # la partida dura 6 turnos
@@ -49,17 +50,15 @@ class Juego:
                 lista.append(Accion(destino, NINGUNA))  # solo navegar
                 continue  # siguiente destino
             lista.append(Accion(destino, ANZUELO))  # el anzuelo siempre se puede
-            if s.carnada[j] > 0:  # variante A: queda carnada
-                lista.append(Accion(destino, CARNADA))  # anzuelo con carnada (decisión distinta)
             if s.red[j] > 0:  # la red solo una vez
                 lista.append(Accion(destino, RED))  # pescar con red
         return lista  # pescar es obligatorio si hay peces: no hay opción "no pescar"
 
     # ------------------------------------------------------------------ reglas de pesca
     @staticmethod
-    def umbral(zona: int, estorbo: bool, carnada: bool) -> int:
-        """d6 mínimo para capturar (<=1 seguro, >6 imposible)."""
-        return UMBRAL_ANZUELO[zona] + (1 if estorbo else 0) - (1 if carnada else 0)  # estorbo +1, carnada -1
+    def umbral(zona: int, estorbo: bool) -> int:
+        """d6 mínimo para capturar (>6 = imposible)."""
+        return UMBRAL_ANZUELO[zona] + (1 if estorbo else 0)  # el estorbo pide 1 más
 
     def _hay_tormenta(self, a: Accion) -> bool:
         return self.mal_tiempo and a.forma != NINGUNA and a.destino in ZONAS_TORMENTA  # variante B al pescar allí
@@ -68,7 +67,7 @@ class Juego:
         """Aplica la acción con valores de dado ya conocidos (función determinista)."""
         j, r, z = self.jugador(s), 1 - self.jugador(s), a.destino  # jugador, rival y zona
         pos, peces, puntos = reemplazar(s.pos, j, z), s.peces, s.puntos  # navegar primero
-        red, carnada = s.red, s.carnada  # recursos que pueden gastarse
+        red = s.red  # la red puede gastarse
         capturados = ganados = umbral = 0  # resultado de la pesca
         estorbo = tormenta = False  # banderas del turno
         if a.forma != NINGUNA:  # hay pesca
@@ -76,12 +75,9 @@ class Juego:
             if a.forma == RED:  # pesca con red
                 capturados = max(dado - 2 - (1 if estorbo else 0), 0)  # d4-2, menos 1 si hay estorbo
                 red = reemplazar(red, j, 0)  # la red se gasta aunque no capture
-            else:  # anzuelo (con o sin carnada)
-                usa_carnada = a.forma == CARNADA  # ¿gasta carnada?
-                umbral = self.umbral(z, estorbo, usa_carnada)  # número necesario
+            else:  # anzuelo
+                umbral = self.umbral(z, estorbo)  # número necesario en el d6
                 capturados = 1 if dado >= umbral else 0  # captura 1 pez si alcanza
-                if usa_carnada:  # la carnada se gasta aunque falle
-                    carnada = reemplazar(carnada, j, carnada[j] - 1)  # una carnada menos
             capturados = min(capturados, peces[z])  # no puede capturar más de los que quedan
             peces = reemplazar(peces, z, peces[z] - capturados)  # los peces desaparecen
             ganados = capturados * PUNTOS_POR_PEZ[z]  # puntos de la zona por pez
@@ -90,7 +86,7 @@ class Juego:
                 tormenta = True  # hubo tormenta
                 puntos = reemplazar(puntos, j, max(puntos[j] - 1, 0))  # ...luego se resta 1 (mínimo 0)
                 pos = reemplazar(pos, j, PUERTO)  # y la arrastra al puerto
-        nuevo = Estado(s.turno + 1, pos, peces, puntos, red, carnada)  # estado que queda
+        nuevo = Estado(s.turno + 1, pos, peces, puntos, red)  # estado que queda
         evento = Evento(j, a, dado, umbral, estorbo, capturados, ganados, dado_tormenta, tormenta)  # para mostrar
         return nuevo, evento  # ambos resultados
 
