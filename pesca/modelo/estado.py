@@ -1,20 +1,12 @@
-"""Clases de datos del juego: Estado, Accion y Evento (POO sin librerías extra).
-
-Estado y Accion definen __eq__ y __hash__ POR CONTENIDO: dos estados con los mismos datos son "iguales"
-y tienen el mismo hash, así la caché de minimax reconoce estados repetidos. Por eso son INMUTABLES
-por convención: nunca se modifican, siempre se crea uno nuevo.
-"""
 from .constantes import NOMBRES, NINGUNA  # nombres para imprimir
 
 
 class Estado:
-    """Foto completa de la partida. Los pares van indexados por jugador (0 = persona, 1 = PNJ)."""
-    __slots__ = ("turno", "pos", "peces", "puntos", "red", "_clave", "_hash")  # menos memoria por objeto
 
     def __init__(self, turno, pos, peces, puntos, red):
         self.turno = turno  # turnos ya jugados (0..6); par = juega la persona, impar = el PNJ
         self.pos = pos  # tupla (zona persona, zona PNJ)
-        self.peces = peces  # tupla: peces que quedan en cada zona (compartidos)
+        self.peces = peces  # tupla: peces que quedan en cada zona 
         self.puntos = puntos  # tupla (puntos persona, puntos PNJ)
         self.red = red  # tupla: 1 si el jugador aún tiene su red, 0 si ya la gastó
         self._clave = (turno, pos, peces, puntos, red)  # lo que identifica al estado
@@ -31,8 +23,6 @@ class Estado:
 
 
 class Accion:
-    """Navegar + pescar es UNA sola decisión."""
-    __slots__ = ("destino", "forma", "_clave", "_hash")  # menos memoria por objeto
 
     def __init__(self, destino, forma):
         self.destino = destino  # zona a la que navega (puede ser la misma en la que está)
@@ -77,7 +67,3 @@ def nombre_accion(a):
     return f"{NOMBRES[a.destino]} + {a.forma}"  # navegar y pescar
 
 
-def resumen(s):
-    """Resumen de una línea del estado (útil para imprimir árboles y depurar)."""
-    return (f"t={s.turno} pos={NOMBRES[s.pos[0]]}/{NOMBRES[s.pos[1]]} peces={list(s.peces[1:])} "
-            f"pts={s.puntos[0]}-{s.puntos[1]} red={s.red}")  # todo en una línea

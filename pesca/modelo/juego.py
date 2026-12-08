@@ -1,10 +1,3 @@
-"""Reglas del juego base y de la variante B (mal tiempo), más los dados con semilla.
-
-Todas las reglas dependen de UNA función determinista: `resolver(estado, accion, dados...)`.
- - `ejecutar`   la llama con dados reales (partida de verdad).
- - `resultados` la llama con TODOS los valores posibles del dado (nodos de azar de la IA).
-Así la partida y el árbol de búsqueda nunca pueden contradecirse.
-"""
 import random  # generador de los dados reales
 from fractions import Fraction  # probabilidades exactas (sin errores de redondeo)
 
@@ -15,12 +8,11 @@ from .estado import Estado, Accion, Evento, reemplazar  # estructuras inmutables
 
 
 class Dados:
-    """Dados reales de la partida (con semilla). La IA NO los usa: ella enumera probabilidades exactas."""
     def __init__(self, semilla=None):
         self._rng = random.Random(semilla)  # generador propio y repetible
 
     def lanzar(self, caras):
-        return self._rng.randint(1, caras)  # uniforme entre 1 y caras (4 o 6)
+        return self._rng.randint(1, caras)  # dado entre 1 y caras (4 o 6)
 
 
 class Juego:
@@ -63,14 +55,12 @@ class Juego:
     # ------------------------------------------------------------------ reglas de pesca
     @staticmethod
     def umbral(zona, estorbo):
-        """d6 mínimo para capturar (>6 = imposible)."""
         return UMBRAL_ANZUELO[zona] + (1 if estorbo else 0)  # el estorbo pide 1 más
 
     def _hay_tormenta(self, a):
         return self.mal_tiempo and a.forma != NINGUNA and a.destino in ZONAS_TORMENTA  # variante B al pescar allí
 
     def resolver(self, s, a, dado=0, dado_tormenta=0):
-        """Aplica la acción con valores de dado ya conocidos (función determinista)."""
         j, r, z = self.jugador(s), 1 - self.jugador(s), a.destino  # jugador, rival y zona
         pos, peces, puntos = reemplazar(s.pos, j, z), s.peces, s.puntos  # navegar primero
         red = s.red  # la red puede gastarse
